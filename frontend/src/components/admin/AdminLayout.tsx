@@ -26,7 +26,16 @@ export default function AdminLayout() {
         <div className="admin-user"><strong>{user?.fullName ?? 'Quản trị viên'}</strong><span>{user?.email}</span><button onClick={() => { logout(); navigate('/admin/login') }}><LogOut size={14} /> Đăng xuất</button></div>
       </aside>
       <div className="admin-main">
-        <header className="admin-topbar"><button className="icon-button admin-menu-toggle" aria-label={open ? 'Đóng menu' : 'Mở menu quản trị'} aria-expanded={open} onClick={() => setOpen(v => !v)}>{open ? <X size={20} /> : <Menu size={20} />}</button><p>Không gian quản trị <span className="hidden sm:inline">/ {NAV.find(n => n.to === pathname)?.label || 'Peatea'}</span></p><Link to="/">Xem cửa hàng <ArrowUpRight size={15} /></Link></header>
+        <header className="admin-topbar">
+          <button className="icon-button admin-menu-toggle" aria-label={open ? 'Đóng menu' : 'Mở menu quản trị'} aria-expanded={open} onClick={() => setOpen(v => !v)}>
+            {open ? <X size={20} /> : <Menu size={20} />}
+          </button>
+          <p className="text-sm font-semibold text-ink">Trang quản trị</p>
+          <Link to="/" className="text-xs font-medium text-olive hover:text-ink transition-colors flex items-center gap-1.5">
+            <span>Xem cửa hàng</span>
+            <ArrowUpRight size={14} />
+          </Link>
+        </header>
         <main><Outlet /></main>
       </div>
     </div>

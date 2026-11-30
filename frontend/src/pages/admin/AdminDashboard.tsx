@@ -46,27 +46,26 @@ export default function AdminDashboard() {
   }, [])
 
   const quickNav = [
-    { to: '/admin/orders',    title: 'Đơn hàng',       badge: 'Đơn chờ xử lý', count: data.pendingOrders,   sub: 'cần duyệt & đóng gói' },
-    { to: '/admin/taobao',    title: 'Đặt hộ Taobao',  badge: 'Yêu cầu mới',    count: data.newTaobaoOrders, sub: 'chờ kiểm tra link' },
-    { to: '/admin/products',  title: 'Kho sản phẩm',   badge: 'Danh mục',       count: null,                 sub: 'cập nhật giá & tồn kho' },
-    { to: '/admin/customers', title: 'Khách hàng',     badge: 'Thành viên',     count: data.totalCustomers,  sub: 'tài khoản đã đăng ký' },
+    { to: '/admin/orders',    title: 'Đơn hàng',       badge: 'Đơn chờ xử lý', count: data.pendingOrders },
+    { to: '/admin/taobao',    title: 'Đặt hộ Taobao',  badge: 'Yêu cầu mới',    count: data.newTaobaoOrders },
+    { to: '/admin/products',  title: 'Kho sản phẩm',   badge: 'Danh mục',       count: null },
+    { to: '/admin/customers', title: 'Khách hàng',     badge: 'Thành viên',     count: data.totalCustomers },
   ]
 
   const metrics = [
-    { label: 'Doanh thu hôm nay', value: `${(data.todayRevenue ?? 0).toLocaleString('vi-VN')}₫`, sub: 'Tính theo đơn hoàn thành', isHighlight: true },
-    { label: 'Đơn chờ duyệt', value: (data.pendingOrders ?? 0).toLocaleString('vi-VN'), sub: 'Cần xác nhận đơn', isAlert: (data.pendingOrders ?? 0) > 0 },
-    { label: 'Đang xử lý', value: (data.processingOrders ?? 0).toLocaleString('vi-VN'), sub: 'Đang đóng gói & gửi đi' },
-    { label: 'Taobao chờ báo giá', value: (data.newTaobaoOrders ?? 0).toLocaleString('vi-VN'), sub: 'Yêu cầu gửi từ khách', isAlert: (data.newTaobaoOrders ?? 0) > 0 },
-    { label: 'Tổng khách hàng', value: (data.totalCustomers ?? 0).toLocaleString('vi-VN'), sub: 'Đã mở tài khoản Peatea' },
+    { label: 'Doanh thu hôm nay', value: `${(data.todayRevenue ?? 0).toLocaleString('vi-VN')}₫`, isHighlight: true },
+    { label: 'Đơn chờ duyệt', value: (data.pendingOrders ?? 0).toLocaleString('vi-VN'), isAlert: (data.pendingOrders ?? 0) > 0 },
+    { label: 'Đang xử lý', value: (data.processingOrders ?? 0).toLocaleString('vi-VN') },
+    { label: 'Taobao chờ báo giá', value: (data.newTaobaoOrders ?? 0).toLocaleString('vi-VN'), isAlert: (data.newTaobaoOrders ?? 0) > 0 },
+    { label: 'Tổng khách hàng', value: (data.totalCustomers ?? 0).toLocaleString('vi-VN') },
   ]
 
   return (
     <div className="space-y-6">
       {/* Editorial Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 border-b border-line pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-line pb-4">
         <div>
-          <h1 className="text-2xl font-serif font-normal text-ink tracking-tight">Tổng quan quản trị</h1>
-          <p className="text-xs text-muted mt-1 font-sans">Theo dõi hoạt động kinh doanh, tiến độ xử lý đơn và dịch vụ mua hộ trong ngày.</p>
+          <h1 className="text-2xl font-serif font-normal text-ink tracking-tight">Trang quản trị</h1>
         </div>
         <div className="self-start sm:self-auto flex items-center gap-2">
           <span className="text-[11px] font-medium text-muted bg-surface px-3 py-1.5 rounded-pill border border-line">
@@ -98,9 +97,6 @@ export default function AdminDashboard() {
               <p className="text-xs text-ink font-medium mt-1">
                 {item.title}
               </p>
-              <p className="text-[11px] text-muted mt-0.5 truncate">
-                {item.sub}
-              </p>
             </div>
           </Link>
         ))}
@@ -127,9 +123,6 @@ export default function AdminDashboard() {
               <div className="text-2xl font-bold text-ink tabular-nums tracking-tight font-serif">
                 {m.value}
               </div>
-              <p className="text-[11px] text-muted mt-1 truncate">
-                {m.sub}
-              </p>
             </div>
           </div>
         ))}
@@ -142,7 +135,6 @@ export default function AdminDashboard() {
           <div className="flex items-center justify-between mb-4">
             <div>
               <h2 className="text-sm font-semibold text-ink">Số lượng đơn hàng 7 ngày qua</h2>
-              <p className="text-xs text-muted mt-0.5">Xu hướng đơn đặt hàng qua website Peatea</p>
             </div>
             <span className="text-[11px] font-medium text-muted bg-surface-lifted px-2.5 py-1 rounded-pill border border-line">
               7 ngày gần nhất
@@ -181,21 +173,17 @@ export default function AdminDashboard() {
           <div>
             <div className="mb-4">
               <h2 className="text-sm font-semibold text-ink">Trạng thái xử lý</h2>
-              <p className="text-xs text-muted mt-0.5">Tiến độ đơn hàng và mua hộ Taobao</p>
             </div>
             <div className="space-y-2.5">
               {[
-                { label: 'Chờ duyệt', count: data.pendingOrders, dot: 'bg-amber-400', desc: 'Đơn mới cần gọi xác nhận' },
-                { label: 'Đang chuẩn bị hàng', count: data.processingOrders, dot: 'bg-sky-500', desc: 'Đang đóng gói trong kho' },
-                { label: 'Taobao chờ báo giá', count: data.newTaobaoOrders, dot: 'bg-rose-400', desc: 'Khách gửi link cần tính phí' },
+                { label: 'Chờ duyệt', count: data.pendingOrders, dot: 'bg-amber-400' },
+                { label: 'Đang chuẩn bị hàng', count: data.processingOrders, dot: 'bg-sky-500' },
+                { label: 'Taobao chờ báo giá', count: data.newTaobaoOrders, dot: 'bg-rose-400' },
               ].map(s => (
                 <div key={s.label} className="p-3 rounded-md bg-surface-lifted/50 border border-line/60 flex items-center justify-between">
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className={`w-2 h-2 rounded-pill ${s.dot}`} />
-                      <span className="text-xs font-medium text-ink">{s.label}</span>
-                    </div>
-                    <p className="text-[10px] text-muted mt-0.5 ml-4">{s.desc}</p>
+                  <div className="flex items-center gap-2">
+                    <span className={`w-2 h-2 rounded-pill ${s.dot}`} />
+                    <span className="text-xs font-medium text-ink">{s.label}</span>
                   </div>
                   <span className="text-base font-bold text-ink tabular-nums">{s.count}</span>
                 </div>
@@ -217,7 +205,6 @@ export default function AdminDashboard() {
         <div className="px-5 py-4 border-b border-line flex items-center justify-between">
           <div>
             <h2 className="text-sm font-semibold text-ink">Đơn hàng mới tạo</h2>
-            <p className="text-xs text-muted mt-0.5">Danh sách các đơn gần nhất trên hệ thống Peatea</p>
           </div>
           <Link
             to="/admin/orders"
@@ -231,7 +218,6 @@ export default function AdminDashboard() {
         {data.recentOrders.length === 0 ? (
           <div className="py-12 text-center">
             <p className="text-sm text-ink font-medium">Chưa có đơn hàng nào</p>
-            <p className="text-xs text-muted mt-1">Các đơn hàng mới của khách sẽ xuất hiện tại đây.</p>
           </div>
         ) : (
           <div className="overflow-x-auto">

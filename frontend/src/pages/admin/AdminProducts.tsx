@@ -526,10 +526,9 @@ export default function AdminProducts() {
   return (
     <div className="space-y-4">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-line pb-4">
         <div>
-          <h1 className="text-xl font-bold text-gray-800">Quản lý Sản phẩm</h1>
-          <p className="text-xs text-gray-500 mt-0.5">Tổng số {products.length} sản phẩm trong kho Peatea</p>
+          <h1 className="text-xl font-serif font-normal text-ink tracking-tight">Quản lý sản phẩm</h1>
         </div>
         <div className="flex items-center gap-2.5">
           <motion.button
