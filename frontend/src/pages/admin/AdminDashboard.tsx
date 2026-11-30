@@ -23,26 +23,22 @@ const PAYMENT_METHOD_LABEL: Record<string, string> = {
   BANK_TRANSFER: 'Chuyển khoản',
 }
 
-const MOCK_DASH: DashboardData = {
-  totalOrders: 142, pendingOrders: 18, processingOrders: 7,
-  todayRevenue: 12580000, totalCustomers: 89, newTaobaoOrders: 5,
-  dailyOrderStats: [
-    { date: 'T2', count: 12 }, { date: 'T3', count: 19 }, { date: 'T4', count: 8 },
-    { date: 'T5', count: 25 }, { date: 'T6', count: 31 }, { date: 'T7', count: 22 }, { date: 'CN', count: 15 },
-  ],
-  recentOrders: [
-    { id: 1, orderCode: 'SH-001', userId: 1, recipientName: 'Nguyễn Minh Anh', items: [], subtotal: 189000, shippingFee: 30000, total: 219000, status: 'PENDING', paymentMethod: 'COD', paymentStatus: 'PENDING', shippingAddress: '', shippingCity: '', shippingProvince: '', recipientPhone: '', createdAt: '2024-01-15T10:30:00', updatedAt: '' },
-    { id: 2, orderCode: 'SH-002', userId: 2, recipientName: 'Trần Thảo Ly', items: [], subtotal: 349000, shippingFee: 30000, total: 379000, status: 'PROCESSING', paymentMethod: 'BANK_TRANSFER', paymentStatus: 'PAID', shippingAddress: '', shippingCity: '', shippingProvince: '', recipientPhone: '', createdAt: '2024-01-15T09:15:00', updatedAt: '' },
-    { id: 3, orderCode: 'SH-003', userId: 3, recipientName: 'Lê Hoàng Nam', items: [], subtotal: 420000, shippingFee: 30000, total: 450000, status: 'SHIPPED', paymentMethod: 'BANK_TRANSFER', paymentStatus: 'PAID', shippingAddress: '', shippingCity: '', shippingProvince: '', recipientPhone: '', createdAt: '2024-01-14T16:00:00', updatedAt: '' },
-    { id: 4, orderCode: 'SH-004', userId: 4, recipientName: 'Phạm Thuỳ Linh', items: [], subtotal: 280000, shippingFee: 30000, total: 310000, status: 'COMPLETED', paymentMethod: 'COD', paymentStatus: 'PAID', shippingAddress: '', shippingCity: '', shippingProvince: '', recipientPhone: '', createdAt: '2024-01-14T11:00:00', updatedAt: '' },
-  ] as Order[],
+const EMPTY_DASH: DashboardData = {
+  totalOrders: 0,
+  pendingOrders: 0,
+  processingOrders: 0,
+  todayRevenue: 0,
+  totalCustomers: 0,
+  newTaobaoOrders: 0,
+  dailyOrderStats: [],
+  recentOrders: [],
 }
 
 export default function AdminDashboard() {
-  const [data, setData] = useState<DashboardData>(MOCK_DASH)
+  const [data, setData] = useState<DashboardData>(EMPTY_DASH)
 
   useEffect(() => {
-    dashboardService.get().then(r => setData(r.data.data ?? MOCK_DASH)).catch(() => {})
+    dashboardService.get().then(r => setData(r.data.data ?? EMPTY_DASH)).catch(() => {})
   }, [])
 
   const quickNav = [
@@ -141,31 +137,37 @@ export default function AdminDashboard() {
             </span>
           </div>
 
-          <ResponsiveContainer width="100%" height={210}>
-            <AreaChart data={data.dailyOrderStats} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-              <defs>
-                <linearGradient id="chartOliveGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#46583f" stopOpacity={0.25} />
-                  <stop offset="95%" stopColor="#46583f" stopOpacity={0.0} />
-                </linearGradient>
-              </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="var(--line)" vertical={false} opacity={0.6} />
-              <XAxis dataKey="date" tick={{ fontSize: 11, fill: 'var(--muted)' }} axisLine={false} tickLine={false} />
-              <YAxis tick={{ fontSize: 11, fill: 'var(--muted)' }} axisLine={false} tickLine={false} allowDecimals={false} />
-              <Tooltip
-                contentStyle={{
-                  borderRadius: '8px',
-                  border: '1px solid var(--line)',
-                  backgroundColor: 'var(--surface)',
-                  color: 'var(--ink)',
-                  fontSize: '12px',
-                  boxShadow: '0 4px 14px rgba(0,0,0,0.06)'
-                }}
-                formatter={(value: any) => [`${value} đơn`, 'Số đơn']}
-              />
-              <Area type="monotone" dataKey="count" stroke="#46583f" strokeWidth={2.2} fill="url(#chartOliveGrad)" />
-            </AreaChart>
-          </ResponsiveContainer>
+          {(!data.dailyOrderStats || data.dailyOrderStats.length === 0) ? (
+            <div className="h-[210px] flex items-center justify-center text-xs text-muted border border-dashed border-line rounded-md">
+              Chưa có dữ liệu thống kê đơn hàng tuần này
+            </div>
+          ) : (
+            <ResponsiveContainer width="100%" height={210}>
+              <AreaChart data={data.dailyOrderStats} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="chartOliveGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#46583f" stopOpacity={0.25} />
+                    <stop offset="95%" stopColor="#46583f" stopOpacity={0.0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--line)" vertical={false} opacity={0.6} />
+                <XAxis dataKey="date" tick={{ fontSize: 11, fill: 'var(--muted)' }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fontSize: 11, fill: 'var(--muted)' }} axisLine={false} tickLine={false} allowDecimals={false} />
+                <Tooltip
+                  contentStyle={{
+                    borderRadius: '8px',
+                    border: '1px solid var(--line)',
+                    backgroundColor: 'var(--surface)',
+                    color: 'var(--ink)',
+                    fontSize: '12px',
+                    boxShadow: '0 4px 14px rgba(0,0,0,0.06)'
+                  }}
+                  formatter={(value: any) => [`${value} đơn`, 'Số đơn']}
+                />
+                <Area type="monotone" dataKey="count" stroke="#46583f" strokeWidth={2.2} fill="url(#chartOliveGrad)" />
+              </AreaChart>
+            </ResponsiveContainer>
+          )}
         </div>
 
         {/* Status Distribution Summary */}

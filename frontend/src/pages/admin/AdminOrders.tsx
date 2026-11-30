@@ -20,13 +20,6 @@ const STATUSES = [
   { value: 'CANCELLED', label: 'Đã hủy' },
 ]
 
-const MOCK: Order[] = [
-  { id:1, userId:1, orderCode:'SH-001', recipientName:'Nguyễn Văn A', recipientPhone:'0901234567', shippingAddress:'123 Đường ABC', shippingCity:'Quận 1', shippingProvince:'TP. Hồ Chí Minh', subtotal:189000, shippingFee:30000, total:219000, status:'PENDING', paymentMethod:'COD', paymentStatus:'PENDING', items:[], createdAt:'2024-01-15T10:30:00', updatedAt:'' },
-  { id:2, userId:2, orderCode:'SH-002', recipientName:'Trần Thị B', recipientPhone:'0912345678', shippingAddress:'456 Đường XYZ', shippingCity:'Hoàn Kiếm', shippingProvince:'Hà Nội', subtotal:349000, shippingFee:30000, total:379000, status:'PROCESSING', paymentMethod:'BANK_TRANSFER', paymentStatus:'PAID', items:[], createdAt:'2024-01-15T09:15:00', updatedAt:'' },
-  { id:3, userId:3, orderCode:'SH-003', recipientName:'Lê Văn C', recipientPhone:'0923456789', shippingAddress:'789 Đường DEF', shippingCity:'Hải Châu', shippingProvince:'Đà Nẵng', subtotal:420000, shippingFee:30000, total:450000, status:'SHIPPED', paymentMethod:'BANK_TRANSFER', paymentStatus:'PAID', items:[], createdAt:'2024-01-14T16:00:00', updatedAt:'' },
-  { id:4, userId:4, orderCode:'SH-004', recipientName:'Phạm Thị D', recipientPhone:'0934567890', shippingAddress:'321 Đường GHI', shippingCity:'Ninh Kiều', shippingProvince:'Cần Thơ', subtotal:280000, shippingFee:30000, total:310000, status:'COMPLETED', paymentMethod:'COD', paymentStatus:'PAID', items:[], createdAt:'2024-01-14T11:00:00', updatedAt:'' },
-]
-
 export default function AdminOrders() {
   const [orders, setOrders] = useState<Order[]>([])
   const [keyword, setKeyword] = useState('')
@@ -38,8 +31,8 @@ export default function AdminOrders() {
 
   useEffect(() => {
     orderService.getAll({ keyword, status: statusFilter || undefined })
-      .then(r => setOrders(r.data.data?.content ?? MOCK))
-      .catch(() => setOrders(MOCK))
+      .then(r => setOrders(r.data.data?.content ?? []))
+      .catch(() => setOrders([]))
   }, [keyword, statusFilter])
 
   const filtered = orders.filter(o =>

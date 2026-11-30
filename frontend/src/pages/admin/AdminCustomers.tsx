@@ -3,20 +3,14 @@ import { Search } from 'lucide-react'
 import { dashboardService } from '../../services/api'
 import type { User } from '../../types'
 
-const MOCK: User[] = [
-  { id:1, fullName:'Nguyễn Minh Anh', email:'ban@email.com', phone:'09171234567', role:'CUSTOMER', createdAt:'2024-01-01' },
-  { id:2, fullName:'Jasmine Lim', email:'jasmine@email.com', phone:'09181234567', role:'CUSTOMER', createdAt:'2024-01-05' },
-  { id:3, fullName:'Bea Dela Cruz', email:'bea@email.com', phone:'09191234567', role:'CUSTOMER', createdAt:'2024-01-10' },
-]
-
 export default function AdminCustomers() {
   const [customers, setCustomers] = useState<User[]>([])
   const [keyword, setKeyword] = useState('')
 
   useEffect(() => {
     dashboardService.getCustomers()
-      .then(r => setCustomers(r.data.data?.content ?? MOCK))
-      .catch(() => setCustomers(MOCK))
+      .then(r => setCustomers(r.data.data?.content ?? []))
+      .catch(() => setCustomers([]))
   }, [])
 
   const filtered = customers.filter(c =>

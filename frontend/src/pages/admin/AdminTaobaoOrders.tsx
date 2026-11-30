@@ -23,12 +23,6 @@ const STATUSES = [
   { value: 'CANCELLED', label: 'Đã hủy' },
 ]
 
-const MOCK: TaobaoOrder[] = [
-  { id:1, orderCode:'TB-001', customerName:'Nguyễn Minh Anh', customerPhone:'09171234567', taobaoLink:'https://item.taobao.com/item.htm?id=123', productDescription:'Pink squishy cat toy', quantity:2, colorSize:'Pink', estimatedPriceCny:25.00, status:'NEW', createdAt:'2024-01-15T10:00:00', updatedAt:'' },
-  { id:2, orderCode:'TB-002', customerName:'Jasmine Lim', customerPhone:'09181234567', taobaoLink:'https://item.taobao.com/item.htm?id=456', productDescription:'Bunny plush keychain', quantity:1, colorSize:'White', estimatedPriceCny:15.50, status:'CONFIRMED', createdAt:'2024-01-14T14:00:00', updatedAt:'' },
-  { id:3, orderCode:'TB-003', customerName:'Bea Cruz', customerPhone:'09191234567', taobaoLink:'https://item.taobao.com/item.htm?id=789', productDescription:'Rainbow cat figurine set of 6', quantity:1, colorSize:undefined, estimatedPriceCny:68.00, status:'SHIPPED_FROM_CHINA', trackingNumber:'YT2024011500001', createdAt:'2024-01-12T09:00:00', updatedAt:'' },
-]
-
 export default function AdminTaobaoOrders() {
   const [orders, setOrders] = useState<TaobaoOrder[]>([])
   const [keyword, setKeyword] = useState('')
@@ -41,8 +35,8 @@ export default function AdminTaobaoOrders() {
 
   useEffect(() => {
     taobaoService.getAll({ keyword, status: statusFilter || undefined })
-      .then(r => setOrders(r.data.data?.content ?? MOCK))
-      .catch(() => setOrders(MOCK))
+      .then(r => setOrders(r.data.data?.content ?? []))
+      .catch(() => setOrders([]))
   }, [keyword, statusFilter])
 
   const filtered = orders.filter(o =>
