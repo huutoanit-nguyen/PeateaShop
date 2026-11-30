@@ -2288,7 +2288,8 @@
 }
 
 .admin-main .bg-white {
-  background-color: #fffefa;
+  background-color: var(--surface);
+  border-color: var(--line);
 }
 
 .detail-back {

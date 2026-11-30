@@ -141,11 +141,11 @@ export default function QRDepositPage() {
         <div className="bg-gray-50 rounded-2xl p-4 text-sm mb-5 space-y-2">
           <p className="font-bold text-gray-700 mb-2">Thông tin tài khoản</p>
           {[
-            ['Ngân hàng',     'Vietcombank / MB Bank / Momo'],
-            ['Chủ tài khoản', 'NGUYEN HUU TOAN'],
-            ['Số tài khoản',  '1234567890'],
-            ['Số tiền cọc',   vnd(depositAmt)],
-            ['Nội dung CK',   orderCode],
+            ['Ngân hàng', 'Vietcombank / MB Bank / Momo'],
+            ['Chủ tài khoản', 'CHU PHUONG THAO'],
+            ['Số tài khoản', '0963020834'],
+            ['Số tiền cọc', vnd(depositAmt)],
+            ['Nội dung CK', orderCode],
           ].map(([label, value]) => (
             <div key={label} className="flex justify-between gap-2">
               <span className="text-gray-400 flex-shrink-0">{label}</span>
@@ -159,7 +159,7 @@ export default function QRDepositPage() {
         {/* Upload proof */}
         <div className="mb-5">
           <p className="text-sm font-bold text-gray-700 mb-2">
-             Gửi ảnh minh chứng chuyển khoản
+            Gửi ảnh minh chứng chuyển khoản
             <span className="text-red-400 ml-1">*</span>
           </p>
           <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleSelectFile} />
@@ -174,7 +174,7 @@ export default function QRDepositPage() {
                 ×
               </button>
               <div className="absolute bottom-2 left-2 bg-green-500 text-white text-xs font-bold px-2 py-1 rounded-full">
-                 Đã chọn ảnh
+                Đã chọn ảnh
               </div>
             </div>
           ) : (
