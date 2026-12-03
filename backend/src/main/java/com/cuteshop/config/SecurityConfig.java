@@ -65,6 +65,7 @@ public class SecurityConfig {
                 .requestMatchers("/auth/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/products/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/categories/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/sitemap.xml").permitAll()
                 // Taobao orders - permit all (guests can submit)
                 .requestMatchers(HttpMethod.POST, "/taobao-orders").permitAll()
                 // Admin only
