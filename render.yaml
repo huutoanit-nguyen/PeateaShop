@@ -50,6 +50,14 @@ services:
         value: peatea_squishy
       - key: GOOGLE_CLIENT_ID
         sync: false
+      - key: PAYOS_CLIENT_ID
+        sync: false
+      - key: PAYOS_API_KEY
+        sync: false
+      - key: PAYOS_CHECKSUM_KEY
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
 
 databases:
   # ==========================================

@@ -73,12 +73,18 @@ public class Order extends BaseEntity {
     @Column
     private String paymentProofUrl;
 
+    @Column(unique = true)
+    private Long payosOrderCode;
+
+    @Column(length = 512)
+    private String payosCheckoutUrl;
+
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     @Builder.Default
     private List<OrderItem> items = new ArrayList<>();
 
     public enum PaymentMethod {
-        COD, BANK_TRANSFER
+        COD, BANK_TRANSFER, PAYOS
     }
 
     public enum PaymentStatus {

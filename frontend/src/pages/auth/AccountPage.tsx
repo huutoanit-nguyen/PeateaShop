@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { LogOut, Pencil, X, Check, ShoppingBag, Package } from 'lucide-react'
 import { useAuthStore } from '../../store'
-import { orderService, taobaoService, authService } from '../../services/api'
+import { orderService, taobaoService, authService, payosService } from '../../services/api'
 import type { Order, TaobaoOrder } from '../../types'
 import toast from 'react-hot-toast'
 
@@ -221,9 +221,30 @@ export default function AccountPage() {
                   {STATUS_LABEL[o.status]}
                 </span>
               </div>
-              <div className="border-t border-pink-50 pt-2 mt-2 flex justify-between items-center">
-                <p className="text-sm text-gray-500">{o.paymentMethod === 'COD' ? 'COD' : 'Chuyển khoản'}</p>
-                <p className="font-extrabold text-pink-500">{o.total?.toLocaleString('vi-VN')}đ</p>
+              <div className="border-t border-pink-50 pt-2 mt-2 flex justify-between items-center gap-3">
+                <p className="text-sm text-gray-500">
+                  {o.paymentMethod === 'COD' ? 'COD' : o.paymentMethod === 'PAYOS' ? 'PayOS Online' : 'Chuyển khoản'}
+                  {' · '}
+                  <span className={o.paymentStatus === 'PAID' ? 'text-emerald-600 font-semibold' : ''}>
+                    {o.paymentStatus === 'PAID' ? 'Đã thanh toán' : 'Chưa thanh toán'}
+                  </span>
+                </p>
+                <div className="flex items-center gap-2">
+                  {o.paymentMethod === 'PAYOS' && o.paymentStatus === 'PENDING' && o.status !== 'CANCELLED' && (
+                    <button
+                      onClick={async () => {
+                        try {
+                          const res = await payosService.createPaymentLink(o.id)
+                          if (res.data.data?.checkoutUrl) window.location.href = res.data.data.checkoutUrl
+                        } catch {}
+                      }}
+                      className="text-xs bg-olive text-white font-semibold px-3 py-1 rounded-full hover:opacity-90"
+                    >
+                      Thanh toán ngay
+                    </button>
+                  )}
+                  <p className="font-extrabold text-pink-500">{o.total?.toLocaleString('vi-VN')}đ</p>
+                </div>
               </div>
             </div>
           ))}

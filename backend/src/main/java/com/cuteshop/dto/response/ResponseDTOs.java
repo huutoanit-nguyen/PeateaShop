@@ -98,6 +98,8 @@ public class ResponseDTOs {
         private String status;
         private String adminNote;
         private String paymentProofUrl;
+        private Long payosOrderCode;
+        private String payosCheckoutUrl;
         private List<OrderItemResponse> items;
         private LocalDateTime createdAt;
         private LocalDateTime updatedAt;

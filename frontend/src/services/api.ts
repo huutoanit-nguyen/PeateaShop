@@ -137,6 +137,16 @@ export const orderService = {
     api.patch(`/admin/orders/${id}/payment`, { paymentStatus }),
 }
 
+// ─── PayOS Online Payment ─────────────────────────────────────────────────────
+export const payosService = {
+  getStatus: () => api.get<{ data: { enabled: boolean } }>('/payments/payos/status'),
+  createPaymentLink: (orderId: number) =>
+    api.post<{ data: { checkoutUrl: string; qrCode: string; payosOrderCode: number; orderCode: string; amount: number } }>(
+      `/payments/payos/create/${orderId}`
+    ),
+  verifyPayment: (orderId: number) => api.get(`/payments/payos/verify/${orderId}`),
+}
+
 // ─── Taobao Orders ────────────────────────────────────────────────────────────
 export const taobaoService = {
   create: (data: unknown) => api.post('/taobao-orders', data),

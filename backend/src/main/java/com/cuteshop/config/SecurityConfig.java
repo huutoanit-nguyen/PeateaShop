@@ -66,6 +66,8 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/products/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/categories/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/sitemap.xml").permitAll()
+                .requestMatchers(HttpMethod.GET, "/payments/payos/status").permitAll()
+                .requestMatchers(HttpMethod.POST, "/payments/payos/webhook").permitAll()
                 // Taobao orders - permit all (guests can submit)
                 .requestMatchers(HttpMethod.POST, "/taobao-orders").permitAll()
                 // Admin only

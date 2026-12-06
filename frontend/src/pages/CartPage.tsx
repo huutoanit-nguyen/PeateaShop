@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ShoppingBag, Trash2, ChevronLeft, CreditCard, Truck } from 'lucide-react'
-import { useCartStore, useNotifStore } from '../store'
-import { orderService } from '../services/api'
+import { useCartStore, useNotifStore, useAuthStore } from '../store'
+import { orderService, payosService } from '../services/api'
 import toast from 'react-hot-toast'
 
 const PROVINCES = [
@@ -23,28 +23,34 @@ const PROVINCES = [
 
 const vnd = (n: number) => n.toLocaleString('vi-VN') + 'đ'
 
-type PayMethod = 'BANK_TRANSFER' | 'COD'
+type PayMethod = 'PAYOS' | 'COD'
 
 export default function CartPage() {
   const { items, updateQty, removeItem, total, clearCart } = useCartStore()
   const addNotif = useNotifStore((s) => s.add)
+  const user = useAuthStore((s) => s.user)
   const navigate = useNavigate()
   const [form, setForm] = useState({ fullName:'', phone:'', address:'', city:'', province:'' })
-  const [payment, setPayment] = useState<PayMethod>('BANK_TRANSFER')
+  const [payment, setPayment] = useState<PayMethod>('PAYOS')
   const [submitting, setSubmitting] = useState(false)
 
   const SHIPPING = 30000
   const subtotal = total()
   const totalAmt = subtotal + SHIPPING
 
-  // Cọc: đơn >= 200.000đ → cọc 100.000đ, dưới 200.000đ → cọc 30.000đ
-  const depositAmt = totalAmt >= 200000 ? 100000 : 30000
+  // COD cọc 100.000đ (hoặc tối đa tổng đơn); PayOS thanh toán 100% đơn hàng
+  const depositAmt = Math.min(100000, totalAmt)
 
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
     setForm(f => ({ ...f, [k]: e.target.value }))
 
   const handlePlaceOrder = async () => {
     if (items.length === 0) return
+    if (!user) {
+      toast.error('Vui lòng đăng nhập để đặt hàng')
+      navigate('/login')
+      return
+    }
     const { fullName, phone, address, city, province } = form
     if (!fullName || !phone || !address || !city || !province) {
       toast.error('Vui lòng điền đầy đủ thông tin giao hàng')
@@ -59,23 +65,51 @@ export default function CartPage() {
         items: items.map(i => ({ productId: i.product.id, variant: i.variant, quantity: i.quantity }))
       }
       const res = await orderService.create(payload)
-      const code = res.data.data?.orderCode ?? 'SH-' + Date.now()
+      const orderData = res.data.data
+      const code = orderData?.orderCode ?? 'SH-' + Date.now()
+      const orderId = orderData?.id
+
+      if (payment === 'PAYOS' && orderId) {
+        try {
+          const payRes = await payosService.createPaymentLink(orderId)
+          const checkoutUrl = payRes.data.data?.checkoutUrl
+          clearCart()
+          addNotif({
+            type: 'order',
+            title: 'Đã tạo đơn hàng!',
+            message: `Đơn hàng ${code} đang chờ hoàn tất thanh toán online qua PayOS.`,
+            time: 'Vừa xong',
+          })
+          if (checkoutUrl) {
+            window.location.href = checkoutUrl
+            return
+          }
+        } catch (payErr: any) {
+          clearCart()
+          addNotif({
+            type: 'order',
+            title: 'Đã tạo đơn hàng!',
+            message: `Đơn hàng ${code} đã được tạo nhưng chưa mở được link PayOS.`,
+            time: 'Vừa xong',
+          })
+          toast.error(payErr?.response?.data?.message || 'Chưa thể mở cổng thanh toán PayOS')
+          navigate(`/checkout/payos-return?orderId=${orderId}&cancelled=1`)
+          return
+        }
+      }
+
       clearCart()
       addNotif({
         type: 'order',
-        title: 'Đặt hàng thành công! ',
-        message: `Đơn hàng ${code} đã được đặt. Vui lòng thanh toán cọc để xác nhận nhé!`,
+        title: 'Đặt hàng thành công!',
+        message: `Đơn hàng ${code} đã được đặt. Vui lòng thanh toán cọc ${vnd(depositAmt)} để xác nhận nhé!`,
         time: 'Vừa xong',
       })
       navigate('/checkout/deposit', {
-        state: { orderCode: code, orderId: res.data.data?.id, totalAmt, depositAmt, paymentMethod: payment }
+        state: { orderCode: code, orderId, totalAmt, depositAmt, paymentMethod: payment }
       })
     } catch {
-      const code = 'SH-' + Date.now()
-      clearCart()
-      navigate('/checkout/deposit', {
-        state: { orderCode: code, orderId: null, totalAmt, depositAmt, paymentMethod: payment }
-      })
+      // Global axios interceptor displays error toast; keep cart items intact
     } finally {
       setSubmitting(false)
     }
@@ -169,25 +203,25 @@ export default function CartPage() {
           <div className="card p-5">
             <h2 className="font-bold text-gray-700 mb-1">Hình thức thanh toán</h2>
             <p className="text-xs text-gray-400 mb-3">
-              Sau khi đặt hàng, bạn sẽ cọc{' '}
-              <span className="font-bold text-pink-500">{vnd(depositAmt)}</span>
-              {totalAmt >= 200000 ? ' (đơn từ 200.000đ)' : ' (đơn dưới 200.000đ)'} để xác nhận.
+              {payment === 'PAYOS'
+                ? 'Thanh toán online 100% giá trị đơn hàng qua VietQR / App ngân hàng (tự động xác nhận).'
+                : `Nếu chọn COD, bạn cần cọc trước ${vnd(depositAmt)} để xác nhận đơn hàng.`}
             </p>
-            <div className="grid grid-cols-2 gap-3">
-              {(['BANK_TRANSFER','COD'] as PayMethod[]).map(m => (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {(['PAYOS','COD'] as PayMethod[]).map(m => (
                 <button key={m} onClick={() => setPayment(m)}
                   className={`flex items-center gap-3 p-4 rounded-2xl border-2 text-left transition-all
                     ${payment === m ? 'border-pink-500 bg-pink-50' : 'border-pink-100 hover:border-pink-300'}`}>
-                  {m === 'BANK_TRANSFER'
+                  {m === 'PAYOS'
                     ? <CreditCard size={20} className={payment === m ? 'text-pink-500' : 'text-gray-400'} />
                     : <Truck size={20} className={payment === m ? 'text-pink-500' : 'text-gray-400'} />
                   }
                   <div>
                     <p className={`font-bold text-sm ${payment === m ? 'text-pink-600' : 'text-gray-700'}`}>
-                      {m === 'BANK_TRANSFER' ? 'Chuyển khoản' : 'Thanh toán khi nhận'}
+                      {m === 'PAYOS' ? 'Thanh toán online (PayOS)' : 'Thanh toán khi nhận'}
                     </p>
                     <p className="text-xs text-gray-400">
-                      {m === 'BANK_TRANSFER' ? 'Momo, VietQR, ATM' : 'Trả tiền khi nhận hàng'}
+                      {m === 'PAYOS' ? 'VietQR 100% · Tự động duyệt' : `COD · Cọc ${vnd(depositAmt)}`}
                     </p>
                   </div>
                   <div className={`ml-auto w-4 h-4 rounded-full border-2 flex-shrink-0
@@ -217,13 +251,17 @@ export default function CartPage() {
               </div>
               <div className="bg-pink-50 rounded-xl p-3">
                 <div className="flex justify-between text-sm">
-                  <span className="text-pink-600 font-semibold">Cần cọc ngay</span>
-                  <span className="font-black text-pink-600">{vnd(depositAmt)}</span>
+                  <span className="text-pink-600 font-semibold">
+                    {payment === 'PAYOS' ? 'Thanh toán ngay (100%)' : 'Cần cọc ngay'}
+                  </span>
+                  <span className="font-black text-pink-600">
+                    {vnd(payment === 'PAYOS' ? totalAmt : depositAmt)}
+                  </span>
                 </div>
                 <p className="text-xs text-gray-400 mt-1">
                   {payment === 'COD'
                     ? `Trả ${vnd(totalAmt - depositAmt)} còn lại khi nhận`
-                    : 'Chuyển khoản để xác nhận đơn'}
+                    : 'Chuyển hướng sang cổng VietQR PayOS'}
                 </p>
               </div>
             </div>
@@ -231,7 +269,7 @@ export default function CartPage() {
               className="btn-primary w-full flex items-center justify-center gap-2 text-base">
               {submitting
                 ? <span className="w-5 h-5 border-2 border-white/40 border-t-white rounded-full animate-spin" />
-                : ' Đặt hàng & Thanh toán cọc'}
+                : payment === 'PAYOS' ? 'Đặt hàng & Thanh toán online' : 'Đặt hàng & Thanh toán cọc'}
             </button>
             <div className="mt-4 space-y-1">
               <p className="text-xs text-gray-400"> Giao hàng 3–5 ngày làm việc</p>

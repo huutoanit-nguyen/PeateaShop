@@ -21,6 +21,7 @@ const PAYMENT_STATUS_CONFIG: Record<string, { label: string; className: string }
 const PAYMENT_METHOD_LABEL: Record<string, string> = {
   COD: 'COD',
   BANK_TRANSFER: 'Chuyển khoản',
+  PAYOS: 'PayOS Online',
 }
 
 const EMPTY_DASH: DashboardData = {

@@ -26,6 +26,7 @@ import AdminLogin from './pages/admin/AdminLogin'
 import Wishlist from './pages/WishlistPage'
 import NotificationsPage from './pages/NotificationPage'
 import QRDepositPage from './pages/QrdepositPage'
+import PayosReturnPage from './pages/PayosReturnPage'
 import PrivacyPage from './pages/PrivacyPage'
 import TermsPage from './pages/TermsPage'
 
@@ -122,6 +123,7 @@ export default function App() {
             <Route path="/taobao" element={<CustomerLayout><TaobaoPage /></CustomerLayout>} />
             <Route path="/notifications" element={<CustomerLayout><NotificationsPage /></CustomerLayout>} />
             <Route path="/checkout/deposit" element={<CustomerLayout><QRDepositPage /></CustomerLayout>} />
+            <Route path="/checkout/payos-return" element={<CustomerLayout><PayosReturnPage /></CustomerLayout>} />
             <Route path="/privacy" element={<CustomerLayout><PrivacyPage /></CustomerLayout>} />
             <Route path="/terms" element={<CustomerLayout><TermsPage /></CustomerLayout>} />
             <Route path="/admin/login" element={<AuthLayout><AdminLogin /></AuthLayout>} />

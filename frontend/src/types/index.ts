@@ -61,11 +61,13 @@ export interface Order {
   subtotal: number
   shippingFee: number
   total: number
-  paymentMethod: 'COD' | 'BANK_TRANSFER'
+  paymentMethod: 'COD' | 'BANK_TRANSFER' | 'PAYOS'
   paymentStatus: 'PENDING' | 'PAID' | 'REFUNDED'
   status: 'PENDING' | 'PROCESSING' | 'SHIPPED' | 'COMPLETED' | 'CANCELLED'
   adminNote?: string
   paymentProofUrl?: string
+  payosOrderCode?: number
+  payosCheckoutUrl?: string
   items: OrderItem[]
   createdAt: string
   updatedAt: string

@@ -57,9 +57,11 @@ public class OrderServiceImpl {
             productRepository.save(product);
         }
 
-        BigDecimal shippingFee = BigDecimal.valueOf(80);
+        BigDecimal shippingFee = BigDecimal.valueOf(30000);
+        String uniqueCode = "SH-" + (System.currentTimeMillis() % 1_000_000L)
+                + String.format("%02d", COUNTER.incrementAndGet() % 100);
         Order order = Order.builder()
-                .orderCode("SH-" + COUNTER.incrementAndGet())
+                .orderCode(uniqueCode)
                 .user(user)
                 .recipientName(req.getRecipientName()).recipientPhone(req.getRecipientPhone())
                 .shippingAddress(req.getShippingAddress()).shippingCity(req.getShippingCity())
@@ -123,6 +125,17 @@ public class OrderServiceImpl {
         return toResponse(orderRepository.save(order));
     }
 
+    @Transactional
+    public Order markOrderPaid(Order order) {
+        if (order.getPaymentStatus() != Order.PaymentStatus.PAID) {
+            order.setPaymentStatus(Order.PaymentStatus.PAID);
+        }
+        if (order.getStatus() == Order.OrderStatus.PENDING) {
+            order.setStatus(Order.OrderStatus.PROCESSING);
+        }
+        return orderRepository.save(order);
+    }
+
     // ── Mapper ───────────────────────────────────────────────────────────────
     public OrderResponse toResponse(Order o) {
         return OrderResponse.builder()
@@ -135,6 +148,8 @@ public class OrderServiceImpl {
                 .paymentMethod(o.getPaymentMethod().name()).paymentStatus(o.getPaymentStatus().name())
                 .status(o.getStatus().name()).adminNote(o.getAdminNote())
                 .paymentProofUrl(o.getPaymentProofUrl())
+                .payosOrderCode(o.getPayosOrderCode())
+                .payosCheckoutUrl(o.getPayosCheckoutUrl())
                 .items(o.getItems().stream().map(this::toItemResponse).collect(Collectors.toList()))
                 .createdAt(o.getCreatedAt()).updatedAt(o.getUpdatedAt()).build();
     }

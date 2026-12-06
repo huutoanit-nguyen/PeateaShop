@@ -147,7 +147,7 @@ export default function AdminOrders() {
                 <p className="flex justify-between"><span className="text-muted">Khách hàng:</span> <span className="font-medium text-ink">{selected.recipientName}</span></p>
                 <p className="flex justify-between"><span className="text-muted">Số điện thoại:</span> <span className="font-medium text-ink">{selected.recipientPhone}</span></p>
                 <p className="flex flex-col gap-1"><span className="text-muted">Địa chỉ nhận:</span> <span className="font-medium text-ink">{selected.shippingAddress}, {selected.shippingCity}, {selected.shippingProvince}</span></p>
-                <p className="flex justify-between"><span className="text-muted">Thanh toán:</span> <span className="font-medium text-ink">{selected.paymentMethod} • {selected.paymentStatus === 'PAID' ? 'Đã thanh toán' : 'Chưa thanh toán'}</span></p>
+                <p className="flex justify-between"><span className="text-muted">Thanh toán:</span> <span className="font-medium text-ink">{selected.paymentMethod === 'PAYOS' ? 'PayOS Online' : selected.paymentMethod === 'BANK_TRANSFER' ? 'Chuyển khoản' : 'COD'} • {selected.paymentStatus === 'PAID' ? 'Đã thanh toán' : 'Chưa thanh toán'}</span></p>
                 <p className="flex justify-between pt-2 border-t border-line"><span className="font-medium text-ink">Tổng tiền:</span> <span className="font-bold text-olive tabular-nums">{selected.total.toLocaleString('vi-VN')}₫</span></p>
               </div>
 
